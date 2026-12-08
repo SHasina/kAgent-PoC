@@ -1,0 +1,28 @@
+# Helm values overlay for the kagent release, applied by `kagent install` through kagent-cli.yaml.
+config:
+  # Controller telemetry (gRPC to the collector).
+  telemetry:
+    traces:
+      endpoint: http://otel-collector.observability.svc.cluster.local:4317
+      protocol: grpc
+  runtimeDefaults:
+    # Every Actor is limited to these. Kept modest for a laptop.
+    cpu: "1"
+    memory: 1Gi
+    # Agent runtime telemetry. Full DNS names are mandatory: these endpoints are added to each
+    # Actor's egress rules and Substrate filters DNS to those names.
+    telemetry:
+      traces:
+        endpoint: http://otel-collector.observability.svc.cluster.local:4318/v1/traces
+        protocol: http/protobuf
+      metrics:
+        endpoint: http://otel-collector.observability.svc.cluster.local:4318/v1/metrics
+        protocol: http/protobuf
+      # Prompt and tool content stays out of traces unless explicitly enabled.
+      captureContent: false
+  sessions:
+    # Shorter than the 7-day default so lab sessions clean themselves up.
+    idleTtl: 86400s
+
+substrateWorkerPool:
+  replicas: 1

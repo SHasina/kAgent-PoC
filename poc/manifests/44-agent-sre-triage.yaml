@@ -1,0 +1,16 @@
+# Level 5: the binding. One template, one Harness, optional egress grants.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: sre-triage
+  namespace: kagent
+  labels:
+    app.kubernetes.io/part-of: kagent-poc
+spec:
+  template:
+    ref:
+      name: sre-triage
+  harnessRef:
+    name: sre-standard
+  egressPolicyRefs:
+    - name: github-api

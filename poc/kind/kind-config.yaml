@@ -1,0 +1,17 @@
+# kind cluster for kagent 1.x and Agent Substrate.
+# Substrate WorkerPools project pod identities and trust bundles into Actors, which requires
+# Pod Certificates and ClusterTrustBundle projection.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: kagent-poc
+featureGates:
+  ClusterTrustBundle: true
+  ClusterTrustBundleProjection: true
+  PodCertificateRequest: true
+runtimeConfig:
+  "api/alpha": "false"
+  "certificates.k8s.io/v1beta1": "true"
+networking:
+  apiServerAddress: "127.0.0.1"
+nodes:
+  - role: control-plane

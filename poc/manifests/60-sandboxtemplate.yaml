@@ -1,0 +1,22 @@
+# Standalone sandbox template. The workload image must be pinned by digest; kagent supplies the
+# guest entrypoint (config.sandboxes.guestImage), so no command is specified here.
+# Sandboxes have no egress unless an EgressPolicy is selected.
+apiVersion: api.kagent.dev/v1alpha3
+kind: SandboxTemplate
+metadata:
+  name: python-tools
+  namespace: kagent
+  labels:
+    app.kubernetes.io/part-of: kagent-poc
+spec:
+  workload:
+    # python:3.13-slim
+    image: docker.io/library/python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+  env:
+    - name: LANG
+      value: C.UTF-8
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      location: s3://ate-snapshots/kagent/sandboxes/

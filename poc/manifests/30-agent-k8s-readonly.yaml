@@ -1,0 +1,39 @@
+# Level 1: use what the installation already provides.
+#   - default-model-config  (created by kagent install)
+#   - kagent-default        (default Harness on the kagent-default WorkerPool)
+#   - kagent-tool-server    (built-in kagent-tools MCP server)
+# The tool allowlist keeps this agent strictly read-only; the built-in server also exposes
+# mutating tools such as k8s_apply_manifest, k8s_delete_resource and k8s_execute_command.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: k8s-readonly
+  namespace: kagent
+  labels:
+    app.kubernetes.io/part-of: kagent-poc
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      description: Read-only Kubernetes inspector for the demo-apps namespace.
+      modelConfig:
+        name: default-model-config
+      systemPrompt: |
+        You are a Kubernetes inspector with read-only access.
+        - Inspect before concluding: list resources, then describe the unhealthy ones, then read events and logs.
+        - Always name the namespace and resource you inspected.
+        - Never suggest a fix you have not grounded in an event, log line, or spec field you actually read.
+        - Answer with a short table of unhealthy workloads followed by one line of evidence for each.
+      tools:
+        - mcp:
+            server:
+              apiGroup: api.kagent.dev
+              kind: RemoteMCPServer
+              name: kagent-tool-server
+            tools:
+              - k8s_get_resources
+              - k8s_describe_resource
+              - k8s_get_events
+              - k8s_get_pod_logs
+              - k8s_get_resource_yaml

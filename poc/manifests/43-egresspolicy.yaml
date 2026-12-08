@@ -1,0 +1,23 @@
+# Additional egress beyond what is inferred from configuration (model endpoint, MCP servers,
+# telemetry). The agent can use its built-in shell tool to call this origin; any other host is
+# denied by the Substrate egress gateway and DNS filter.
+#
+# To call the API authenticated, create the Secret and uncomment the authentication block:
+#   kubectl -n kagent create secret generic github-token --from-literal=token=<PAT>
+# The sandbox only ever sees a placeholder; the gateway injects "Bearer <token>".
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: github-api
+  namespace: kagent
+  labels:
+    app.kubernetes.io/part-of: kagent-poc
+spec:
+  destinations:
+    - origin: https://api.github.com
+    #   authentication:
+    #     header: Authorization
+    #     prefix: "Bearer "
+    #     secretKeyRef:
+    #       name: github-token
+    #       key: token

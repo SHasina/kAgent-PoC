@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: shellcheck
+        run: shellcheck -x poc/scripts/*.sh
+      - name: yamllint
+        run: pipx run yamllint -c .yamllint.yaml poc .github
+
+  mcp-server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poc/mcp-server
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -e '.[test]'
+      - run: pytest -q
+      - name: build image
+        run: docker build -t runbook-mcp:ci .
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: validate core Kubernetes manifests
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary -ignore-missing-schemas \
+            poc/manifests/00-namespaces.yaml poc/manifests/10-runbook-mcp.yaml \
+            poc/manifests/40-sre-triage-prompt.yaml poc/manifests/50-demo-apps.yaml \
+            poc/observability/jaeger.yaml

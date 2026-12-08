@@ -1,0 +1,58 @@
+# Service catalog and runbooks served by runbook-mcp.
+# Services map to the intentionally broken workloads in poc/manifests/50-demo-apps.yaml.
+services:
+  - name: checkout
+    namespace: demo-apps
+    owner: team-commerce
+    tier: 1
+    slo: "99.9% of checkout requests succeed over 28 days"
+    dependencies: [payments, inventory]
+    runbooks: [RB-001, RB-004]
+  - name: payments
+    namespace: demo-apps
+    owner: team-payments
+    tier: 1
+    slo: "99.95% of payment authorizations complete within 800 ms"
+    dependencies: []
+    runbooks: [RB-002, RB-004]
+  - name: inventory
+    namespace: demo-apps
+    owner: team-fulfilment
+    tier: 2
+    slo: "99.5% of stock lookups succeed over 28 days"
+    dependencies: []
+    runbooks: [RB-003, RB-004]
+
+runbooks:
+  - id: RB-001
+    title: Container in CrashLoopBackOff
+    symptoms: [crashloopbackoff, "back-off restarting", "exit code", crash, restart]
+    steps:
+      - Read the previous container logs and identify the first error line.
+      - Check recent ConfigMap and Secret changes referenced by the Deployment.
+      - Compare the failing revision with the last healthy ReplicaSet.
+      - If a configuration value is missing, restore it and restart the rollout.
+      - If the cause is a code regression, roll back to the previous ReplicaSet.
+  - id: RB-002
+    title: Image pull failure
+    symptoms: [imagepullbackoff, errimagepull, "manifest unknown", "not found", "pull access denied"]
+    steps:
+      - Confirm the image reference and tag in the Pod spec.
+      - Verify the tag exists in the registry and that pull credentials are valid.
+      - Check whether a release pipeline published the image before the rollout.
+      - Roll back to the last image digest that ran successfully.
+  - id: RB-003
+    title: Pod stuck in Pending
+    symptoms: [pending, unschedulable, "insufficient cpu", "insufficient memory", failedscheduling]
+    steps:
+      - Describe the Pod and read the FailedScheduling event.
+      - Compare resource requests with allocatable node capacity.
+      - Check node selectors, affinities, taints, and tolerations.
+      - Right-size requests or add capacity; do not remove requests entirely.
+  - id: RB-004
+    title: Tier-1 incident communication
+    symptoms: [incident, outage, degraded, customer impact]
+    steps:
+      - Record an incident note with severity and current hypothesis.
+      - Notify the owning team channel and the incident commander.
+      - Update the note every 30 minutes until mitigated.

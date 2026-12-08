@@ -1,0 +1,10 @@
+# Applied at install time through kagent-cli.yaml.
+# The guest binary image is required before any SandboxTemplate can prepare.
+config:
+  sandboxes:
+    # ghcr.io/kagent-dev/kagent/sandbox-guest:1.0.1
+    guestImage: ghcr.io/kagent-dev/kagent/sandbox-guest@sha256:16e84a2285119ce02cc6ba45ea7f68181eb1527335de85477614fb9a6b5ecf03
+    cpu: "1"
+    memory: 1Gi
+    defaultTtl: 3600s
+    maxTtl: 14400s

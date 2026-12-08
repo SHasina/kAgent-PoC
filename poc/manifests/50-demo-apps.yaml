@@ -1,0 +1,77 @@
+# Intentionally broken workloads that give the agents something real to diagnose.
+#   checkout   -> CrashLoopBackOff (missing configuration)
+#   payments   -> ImagePullBackOff (tag does not exist)
+#   inventory  -> Pending (requests exceed node capacity)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: demo-apps
+  labels: {app.kubernetes.io/name: checkout, app.kubernetes.io/part-of: kagent-poc}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: checkout}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: checkout}
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "checkout starting, version 2.4.1"
+              echo "loading configuration from /etc/checkout/config.yaml"
+              if [ -z "$PAYMENTS_URL" ]; then
+                echo "FATAL: required setting PAYMENTS_URL is not set" >&2
+                exit 3
+              fi
+              sleep 3600
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 32Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments
+  namespace: demo-apps
+  labels: {app.kubernetes.io/name: payments, app.kubernetes.io/part-of: kagent-poc}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: payments}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: payments}
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/kagent-poc/payments:9.9.9-does-not-exist
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 32Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  namespace: demo-apps
+  labels: {app.kubernetes.io/name: inventory, app.kubernetes.io/part-of: kagent-poc}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: inventory}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: inventory}
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["sleep", "3600"]
+          resources:
+            requests: {cpu: "64", memory: 16Mi}
+            limits: {memory: 32Mi}

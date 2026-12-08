@@ -1,0 +1,8 @@
+.bin/
+kagent-install/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+*.env
+.DS_Store

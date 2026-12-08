@@ -1,0 +1,12 @@
+# kagent CLI configuration used by poc/scripts/03-install-kagent.sh (kagent --config <this file>).
+# Relative valuesFiles paths resolve against this file's directory.
+connection:
+  namespace: kagent
+install:
+  # OpenAI | Anthropic | AzureOpenAI | Ollama | Gemini | GeminiVertexAI | AnthropicVertexAI | Bedrock
+  # The install script passes --provider when KAGENT_PROVIDER is set, which takes precedence.
+  defaultModelProvider: OpenAI
+  kagent:
+    valuesFiles:
+      - kagent-values.yaml
+      - kagent-sandbox-values.yaml

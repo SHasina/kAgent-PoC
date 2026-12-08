@@ -1,0 +1,77 @@
+# Level 3: reusable behavior. AgentTemplates have no runtime status; an Agent binds one to a Harness.
+---
+# Specialist used as an in-process subagent: narrow prompt, narrow tool list.
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: log-analyst
+  namespace: kagent
+  labels:
+    app.kubernetes.io/part-of: kagent-poc
+spec:
+  description: Reads pod logs and events and summarizes the failure signature.
+  modelConfig:
+    name: default-model-config
+  systemPrompt: |
+    You analyze one Kubernetes pod at a time. Read its events, then its current and previous logs.
+    Return at most five bullets: failure signature, first error line (quoted), container state,
+    restart count, most likely cause. Do not speculate beyond the evidence.
+  tools:
+    - mcp:
+        server:
+          apiGroup: api.kagent.dev
+          kind: RemoteMCPServer
+          name: kagent-tool-server
+        tools:
+          - k8s_get_pod_logs
+          - k8s_get_events
+---
+# Root triage agent: cluster observation, service catalog, approval-gated write, and a subagent.
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: sre-triage
+  namespace: kagent
+  labels:
+    app.kubernetes.io/part-of: kagent-poc
+spec:
+  description: Correlates cluster state with the service catalog and runbooks and proposes next actions.
+  modelConfig:
+    name: default-model-config
+  systemPromptFrom:
+    name: sre-triage-prompt
+    key: prompt.md
+  tools:
+    - mcp:
+        server:
+          apiGroup: api.kagent.dev
+          kind: RemoteMCPServer
+          name: kagent-tool-server
+        tools:
+          - k8s_get_resources
+          - k8s_describe_resource
+          - k8s_get_events
+    - mcp:
+        server:
+          apiGroup: api.kagent.dev
+          kind: RemoteMCPServer
+          name: runbook-mcp
+        tools:
+          - list_services
+          - get_service
+          - find_runbook
+          - list_incident_notes
+    - mcp:
+        server:
+          apiGroup: api.kagent.dev
+          kind: RemoteMCPServer
+          name: runbook-mcp-actions
+        tools:
+          - record_incident_note
+        # Pauses the task in input-required before each call; the Actor is suspended while waiting.
+        requireApproval: true
+    - subAgent:
+        name: log_analyst
+        description: Analyze events and logs for one named pod and return its failure signature.
+        templateRef:
+          name: log-analyst

@@ -1,0 +1,50 @@
+# 13 - Troubleshooting
+
+Organized by symptom. Start every investigation with `poc/scripts/verify.sh`, which prints the state of every
+layer.
+
+## Installation
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| `kagent install` fails waiting for pod-certificate or Substrate pods | Cluster lacks `PodCertificateRequest` / `ClusterTrustBundle*` gates or `certificates.k8s.io/v1beta1` | Recreate the kind cluster with `poc/kind/kind-config.yaml` and `kindest/node:v1.35.0` |
+| `OPENAI_API_KEY is not set` | Default provider is OpenAI | Export the key, or pass `--provider Anthropic` with `ANTHROPIC_API_KEY` |
+| `installation requires a released version of kagent` | Development CLI build | Install a released CLI (`get-kagent --version v1.0.1`) |
+| Postgres image pull fails | Docker Hub rate limiting | Set `install.bundledPostgresImage` in the CLI config to a mirror |
+| atelet DaemonSet not ready on Docker Desktop | gVisor cannot run under the host kernel configuration | Run the lab in WSL2 or a Linux VM with enough resources (4 CPUs, 8 GiB) |
+| Worker Pods `Pending` | Not enough node CPU or memory | Increase Docker resources; reduce `substrateWorkerPool.replicas` |
+
+## Agent preparation
+
+| Status reason | Meaning | Fix |
+| --- | --- | --- |
+| `ResolvedRefs=False` | Missing template, Harness, ModelConfig, RemoteMCPServer, or ConfigMap; or cross-namespace reference not allowed | Create the object in the Agent's namespace or set `allowedNamespaces` on the target |
+| `Compatible=False` | Managed runtime without a ModelConfig; env value too large; invalid workload image | Fix the template or Harness |
+| `WorkerPoolNotFound` | Harness references a pool not in the Agent's namespace | Agents in other namespaces need their own Harness and pool |
+| `RevisionInvalid` | Unsupported sandbox class on the pool | Use `gvisor` or provision microVM prerequisites |
+| `ActorTemplateRetrying` with `could not pull image` | Golden Actor cannot pull its image | Registry access from Substrate workers; image digest exists |
+| `RuntimePreparationFailed` | Substrate or database unavailable | `kubectl get pods -n ate-system`; controller logs |
+| `EgressPoliciesApplied=False` | Missing or conflicting EgressPolicy | Fix the policy; compilation is not blocked |
+
+## Conversations
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Model call fails, DNS or connection errors | Custom model `baseUrl` uses a short name or IP | Use a full DNS name |
+| Tool server tools not offered to the model | MCP discovery failed for this execution; URL unreachable; tool names in allowlist do not exist | Check `status.discoveredTools`; `kubectl -n poc-tools logs deploy/runbook-mcp`; correct names |
+| `TaskNotFound` when continuing | Session expired or belongs to another user | Start a new conversation |
+| Delete fails with active turns | Turn still running or waiting cleanup | `kagent agent session delete <id> --force` |
+| Approval prompt not shown | Client does not implement the HITL extension | Use the kagent UI or CLI |
+| Responses slow after long idle | Resume from snapshot plus MCP discovery | Expected; measure resume latency separately from model latency |
+
+## Useful commands
+
+```bash
+kubectl get agents,agenttemplates,harnesses,modelconfigs,remotemcpservers,egresspolicies,sandboxtemplates -n kagent
+kubectl describe agent <name> -n kagent
+kubectl logs -n kagent deploy/kagent-controller --since=10m
+kubectl get workerpools.ate.dev -A
+kubectl get pods -n ate-system
+kubectl logs -n ate-system ds/atelet --since=10m
+kagent bug-report
+```

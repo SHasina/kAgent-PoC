@@ -1,0 +1,25 @@
+# Level 4: platform-owned runtime policy. Agent authors reference this Harness; they cannot embed one.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: sre-standard
+  namespace: kagent
+  labels:
+    app.kubernetes.io/part-of: kagent-poc
+spec:
+  # Exactly one runtime variant. The workload block is omitted, so the release's
+  # digest-pinned kagent runtime image is used.
+  kagent:
+    # Sliding-window summarization of older turns for long triage conversations.
+    compaction:
+      compactionInterval: 6
+      overlapSize: 1
+  env:
+    - name: TZ
+      value: UTC
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      # Bucket provided by Substrate's bundled RustFS in the CLI installation.
+      location: s3://ate-snapshots/kagent/sre-standard/

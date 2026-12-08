@@ -1,0 +1,24 @@
+# The same MCP server is registered twice so that read tools and the write tool can carry
+# different approval policies in AgentTemplate bindings. The URL must be a full DNS name:
+# Substrate only resolves hostnames that appear in an Actor's egress rules.
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: runbook-mcp
+  namespace: kagent
+spec:
+  description: Service catalog and runbook lookup (read-only use).
+  protocol: STREAMABLE_HTTP
+  url: http://runbook-mcp.poc-tools.svc.cluster.local:8000/mcp
+  timeout: 30s
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: runbook-mcp-actions
+  namespace: kagent
+spec:
+  description: Incident note recording (state-changing use, approval required).
+  protocol: STREAMABLE_HTTP
+  url: http://runbook-mcp.poc-tools.svc.cluster.local:8000/mcp
+  timeout: 30s
