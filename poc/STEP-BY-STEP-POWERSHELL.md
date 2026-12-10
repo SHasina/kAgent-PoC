@@ -191,6 +191,18 @@ Expected:
 - `Gemini gemini-3.5-flash-lite` for the default ModelConfig
 - tools such as `k8s_get_resources` and `k8s_get_pod_logs`
 
+### Relax the PostgreSQL health checks
+
+The bundled development PostgreSQL uses 1-second health-check timeouts. On a slow virtual disk (Docker Desktop on
+Windows in particular) they time out, Kubernetes restarts the database, and agent turns fail with
+`failed to save task state: permission denied`. Give the checks more headroom. Re-apply this after every
+`kagent install` run, because the installer resets it.
+
+```powershell
+kubectl -n kagent patch deploy kagent-postgresql --type strategic --patch-file poc/config/postgres-probes-patch.json
+kubectl -n kagent rollout status deploy/kagent-postgresql --timeout=5m
+```
+
 ### Changing the model (optional)
 
 Do this before Step 4. If you do it later, re-run the waits in Step 4.4, because a model change prepares a new

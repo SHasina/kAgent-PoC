@@ -170,6 +170,18 @@ All PoC agents use `default-model-config` and the `kagent-default` Harness, so t
 providers. The `codex-default` and `claude-default` Harnesses need OpenAI and Anthropic models respectively; the
 PoC does not use them.
 
+### Relax the PostgreSQL health checks
+
+The bundled development PostgreSQL uses 1-second health-check timeouts. On a slow virtual disk (Docker Desktop on
+Windows in particular) they time out, Kubernetes restarts the database, and agent turns fail with
+`failed to save task state: permission denied`. Give the checks more headroom. Re-apply this after every
+`kagent install` run, because the installer resets it.
+
+```bash
+kubectl -n kagent patch deploy kagent-postgresql --type strategic --patch-file poc/config/postgres-probes-patch.json
+kubectl -n kagent rollout status deploy/kagent-postgresql --timeout=5m
+```
+
 ### Changing the model (optional)
 
 Do this before Step 4, or re-run the `kubectl wait` commands in Step 4.4 afterwards, because a model change
