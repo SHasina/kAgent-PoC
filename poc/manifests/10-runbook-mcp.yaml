@@ -19,6 +19,9 @@ spec:
         app.kubernetes.io/name: runbook-mcp
     spec:
       automountServiceAccountToken: false
+      # Without this, Kubernetes injects RUNBOOK_MCP_PORT=tcp://<ip>:8000 for the Service named
+      # runbook-mcp, which collides with the server's own RUNBOOK_MCP_* settings.
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         seccompProfile:
@@ -31,6 +34,8 @@ spec:
             - name: http
               containerPort: 8000
           env:
+            - name: RUNBOOK_MCP_PORT
+              value: "8000"
             # Host headers accepted by DNS-rebinding protection. Agents connect with the full DNS name.
             - name: RUNBOOK_MCP_ALLOWED_HOSTS
               value: runbook-mcp.poc-tools.svc.cluster.local:8000,runbook-mcp.poc-tools.svc.cluster.local,localhost:8000
