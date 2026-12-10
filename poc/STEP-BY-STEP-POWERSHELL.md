@@ -27,6 +27,10 @@ kubectl config use-context kind-kagent-poc
 
 ### 0.1 Give Docker enough memory
 
+Do this once, before Step 1. Never run `wsl --shutdown` or restart Docker after the cluster exists: etcd keeps its
+data in memory, so the cluster loses all state (even `kubectl get nodes` returns `Forbidden`) and must be
+recreated with `kind delete cluster --name kagent-poc` and Step 1.
+
 The stack needs about 8 GiB of memory for Docker. By default, WSL2 gives Docker Desktop half of the machine's
 RAM. On a laptop with 16 GiB or less, raise the limit. Close browsers and other heavy applications first.
 
