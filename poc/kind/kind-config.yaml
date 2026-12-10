@@ -15,3 +15,13 @@ networking:
   apiServerAddress: "127.0.0.1"
 nodes:
   - role: control-plane
+    kubeadmConfigPatches:
+      # Keep etcd data on the node's tmpfs (/tmp). On Docker Desktop and other virtualized disks,
+      # slow fsync makes etcd exceed its latency budget; leader-election leases then expire and the
+      # scheduler, controller-manager, and kagent controller restart repeatedly.
+      # Trade-off: cluster state does not survive a restart of the node container or Docker.
+      - |
+        kind: ClusterConfiguration
+        etcd:
+          local:
+            dataDir: /tmp/etcd

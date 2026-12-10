@@ -107,6 +107,11 @@ kubectl api-resources --api-group=certificates.k8s.io
 
 Expected: server version `v1.35.0`, and the API list includes `podcertificaterequests` and `clustertrustbundles`.
 
+The kind config keeps etcd's data in memory (tmpfs). Slow virtual disks, Docker Desktop on Windows in particular,
+otherwise make etcd exceed its latency budget, and the kagent controller, scheduler, and controller-manager keep
+losing their leader leases and restarting. The trade-off: the cluster does not survive a Docker restart, a
+`wsl --shutdown`, or a reboot. If that happens, delete the cluster and start again from Step 1.
+
 ## Step 2: Observability backend
 
 ```powershell
@@ -284,7 +289,7 @@ Expected: it declines, because no delete tool is in its allowlist.
 Agents run as Actors on shared Workers, not as their own Pods:
 
 ```powershell
-kubectl -n kagent get pods -l kagent.dev/worker-pool-name=kagent-default
+kubectl -n kagent get pods -l ate.dev/worker-pool=kagent-default
 kubectl -n kagent get agents.api.kagent.dev k8s-readonly -o jsonpath='{.status.latestSuccessfulRevision}'
 ```
 

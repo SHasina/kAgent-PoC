@@ -41,7 +41,7 @@ correlate directly with traces.
 | Signal | Where |
 | --- | --- |
 | Control plane pods | `kubectl get pods -n kagent`, `kubectl get pods -n ate-system` |
-| Worker Pods | `kubectl get pods -n kagent -l kagent.dev/worker-pool-name=kagent-default` |
+| Worker Pods | `kubectl get pods -n kagent -l ate.dev/worker-pool=kagent-default` |
 | WorkerPool | `kubectl get workerpools.ate.dev -A -o wide` |
 | Substrate node agent | `kubectl logs -n ate-system ds/atelet` |
 | Controller metrics | `/metrics` on port 8443 when `controller.metrics.enabled`; a ServiceMonitor template is included in the chart |

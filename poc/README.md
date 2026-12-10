@@ -106,7 +106,7 @@ What to observe:
 
 ```bash
 kubectl -n kagent get agents.api.kagent.dev k8s-readonly -o yaml | yq .status
-kubectl -n kagent get pods -l kagent.dev/worker-pool-name=kagent-default   # Workers, not per-agent Pods
+kubectl -n kagent get pods -l ate.dev/worker-pool=kagent-default   # Workers, not per-agent Pods
 ```
 
 ## Scenario 2: compose a governed triage agent

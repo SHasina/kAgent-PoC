@@ -125,7 +125,7 @@ Key behaviors:
 
 ```bash
 kubectl get workerpools.ate.dev -A
-kubectl get pods -n kagent -l kagent.dev/worker-pool-name=kagent-default
+kubectl get pods -n kagent -l ate.dev/worker-pool=kagent-default
 kubectl get pods -n ate-system
 kubectl logs -n ate-system ds/atelet --tail=100
 ```
