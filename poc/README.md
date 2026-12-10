@@ -70,6 +70,8 @@ export KAGENT_PROVIDER=Anthropic ANTHROPIC_API_KEY=sk-ant-...
 
 ## Run it
 
+To run each command yourself instead of using `make`, follow [STEP-BY-STEP.md](STEP-BY-STEP.md).
+
 ```bash
 make prereqs          # tools, Docker resources, API key
 make cluster          # kind cluster kagent-poc on Kubernetes 1.35

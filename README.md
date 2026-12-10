@@ -76,7 +76,8 @@ The lab covers:
 7. A standalone `Sandbox` from a `SandboxTemplate` for command execution.
 8. OpenTelemetry traces into Jaeger.
 
-Start at [poc/README.md](poc/README.md).
+Start at [poc/README.md](poc/README.md). To run every step by hand without the helper scripts, follow
+[poc/STEP-BY-STEP.md](poc/STEP-BY-STEP.md).
 
 ## Repository layout
 
