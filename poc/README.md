@@ -57,7 +57,9 @@ flowchart TB
 
 - Linux, macOS, or Windows with WSL2. On Windows run everything from a WSL2 shell; gVisor runs inside the kind
   node and needs a Linux kernel underneath.
-- Docker with at least 4 CPUs and 8 GiB of memory allocated.
+- Docker with at least 4 CPUs and 8 GiB of memory allocated. With Docker Desktop on WSL2, Docker gets half of
+  the machine's RAM by default; raise it with `%USERPROFILE%\.wslconfig` as shown in
+  [STEP-BY-STEP-POWERSHELL.md](STEP-BY-STEP-POWERSHELL.md#01-give-docker-enough-memory).
 - `kind` (a release that ships `kindest/node:v1.35.0`), `kubectl`, `helm` 3.17+, `curl`, `make`.
 - An API key for one model provider: Google Gemini (`gemini-3.5-flash-lite` by default), OpenAI (`gpt-5-mini`),
   or Anthropic (`claude-haiku-4-5`). All scenarios use the default ModelConfig, so they run unchanged on any of
@@ -73,7 +75,8 @@ export KAGENT_PROVIDER=Anthropic ANTHROPIC_API_KEY=sk-ant-...
 
 ## Run it
 
-To run each command yourself instead of using `make`, follow [STEP-BY-STEP.md](STEP-BY-STEP.md).
+To run each command yourself instead of using `make`, follow [STEP-BY-STEP.md](STEP-BY-STEP.md) (bash) or
+[STEP-BY-STEP-POWERSHELL.md](STEP-BY-STEP-POWERSHELL.md) (Windows PowerShell).
 
 ```bash
 make prereqs          # tools, Docker resources, API key

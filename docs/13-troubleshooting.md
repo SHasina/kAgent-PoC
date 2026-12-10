@@ -8,6 +8,9 @@ layer.
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | `kagent install` fails waiting for pod-certificate or Substrate pods | Cluster lacks `PodCertificateRequest` / `ClusterTrustBundle*` gates or `certificates.k8s.io/v1beta1` | Recreate the kind cluster with `poc/kind/kind-config.yaml` and `kindest/node:v1.35.0` |
+| `kagent install` fails with `resource Deployment/ate-system/... not ready`; Helm release `failed` while its Pods later run | Image pulls and startup exceeded the install timeout, usually because Docker is short on memory | Give Docker at least 8 GiB (WSL2: `.wslconfig`), then re-run `kagent install`; it resumes |
+| Many `Unhealthy ... context deadline exceeded` events in every namespace | Node CPU or memory starvation | Increase Docker resources; close other applications |
+| No `default-model-config` after install | The kagent release was never installed because an earlier step failed | `helm list -A`; fix the failed release cause and re-run `kagent install` |
 | `OPENAI_API_KEY is not set` | Default provider is OpenAI | Export the key, or pass `--provider Anthropic` with `ANTHROPIC_API_KEY` |
 | `installation requires a released version of kagent` | Development CLI build | Install a released CLI (`get-kagent --version v1.0.1`) |
 | Postgres image pull fails | Docker Hub rate limiting | Set `install.bundledPostgresImage` in the CLI config to a mirror |

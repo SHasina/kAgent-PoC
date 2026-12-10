@@ -4,6 +4,7 @@ Every step below is a plain command you run yourself. Nothing depends on the scr
 automate exactly these commands.
 
 Run all commands from the repository root in a Linux shell (Linux, macOS, or a WSL2 distribution on Windows).
+For Windows PowerShell, use [STEP-BY-STEP-POWERSHELL.md](STEP-BY-STEP-POWERSHELL.md) instead.
 
 ```bash
 git clone https://github.com/SHasina/kAgent-PoC.git

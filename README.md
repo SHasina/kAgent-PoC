@@ -77,7 +77,8 @@ The lab covers:
 8. OpenTelemetry traces into Jaeger.
 
 Start at [poc/README.md](poc/README.md). To run every step by hand without the helper scripts, follow
-[poc/STEP-BY-STEP.md](poc/STEP-BY-STEP.md).
+[poc/STEP-BY-STEP.md](poc/STEP-BY-STEP.md) (bash) or
+[poc/STEP-BY-STEP-POWERSHELL.md](poc/STEP-BY-STEP-POWERSHELL.md) (Windows PowerShell).
 
 ## Repository layout
 
