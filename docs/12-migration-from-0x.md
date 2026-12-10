@@ -75,7 +75,7 @@ spec:
       systemPrompt: You are a Kubernetes assistant.
       tools:
         - mcp:
-            server: {apiGroup: api.kagent.dev, kind: RemoteMCPServer, name: kagent-tool-server}
+            server: {kind: RemoteMCPServer, name: kagent-tool-server}
             tools: [k8s_get_resources, k8s_get_pod_logs]
 ```
 

@@ -19,7 +19,6 @@ spec:
   tools:
     - mcp:
         server:
-          apiGroup: api.kagent.dev
           kind: RemoteMCPServer
           name: kagent-tool-server
         tools:
@@ -44,7 +43,6 @@ spec:
   tools:
     - mcp:
         server:
-          apiGroup: api.kagent.dev
           kind: RemoteMCPServer
           name: kagent-tool-server
         tools:
@@ -53,7 +51,6 @@ spec:
           - k8s_get_events
     - mcp:
         server:
-          apiGroup: api.kagent.dev
           kind: RemoteMCPServer
           name: runbook-mcp
         tools:
@@ -63,7 +60,6 @@ spec:
           - list_incident_notes
     - mcp:
         server:
-          apiGroup: api.kagent.dev
           kind: RemoteMCPServer
           name: runbook-mcp-actions
         tools:

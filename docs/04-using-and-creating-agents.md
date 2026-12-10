@@ -53,7 +53,6 @@ spec:
       tools:
         - mcp:
             server:
-              apiGroup: api.kagent.dev
               kind: RemoteMCPServer
               name: kagent-tool-server
             tools:
@@ -130,7 +129,7 @@ spec:
     the first error line, and the most likely cause in at most five bullet points.
   tools:
     - mcp:
-        server: {apiGroup: api.kagent.dev, kind: RemoteMCPServer, name: kagent-tool-server}
+        server: {kind: RemoteMCPServer, name: kagent-tool-server}
         tools: [k8s_get_pod_logs, k8s_get_events]
 ---
 apiVersion: api.kagent.dev/v1alpha3
@@ -147,13 +146,13 @@ spec:
     key: prompt.md
   tools:
     - mcp:
-        server: {apiGroup: api.kagent.dev, kind: RemoteMCPServer, name: kagent-tool-server}
+        server: {kind: RemoteMCPServer, name: kagent-tool-server}
         tools: [k8s_get_resources, k8s_describe_resource, k8s_get_events]
     - mcp:
-        server: {apiGroup: api.kagent.dev, kind: RemoteMCPServer, name: runbook-mcp}
+        server: {kind: RemoteMCPServer, name: runbook-mcp}
         tools: [get_service, list_services, find_runbook]
     - mcp:
-        server: {apiGroup: api.kagent.dev, kind: RemoteMCPServer, name: runbook-mcp-actions}
+        server: {kind: RemoteMCPServer, name: runbook-mcp-actions}
         tools: [record_incident_note]
         requireApproval: true
     - subAgent:
