@@ -5,8 +5,8 @@
         "containers": [
           {
             "name": "postgresql",
-            "livenessProbe": {"timeoutSeconds": 10, "periodSeconds": 20, "failureThreshold": 6},
-            "readinessProbe": {"timeoutSeconds": 5, "periodSeconds": 10, "failureThreshold": 6}
+            "livenessProbe": {"timeoutSeconds": 10, "periodSeconds": 10, "failureThreshold": 6},
+            "readinessProbe": {"timeoutSeconds": 5, "periodSeconds": 5, "failureThreshold": 6}
           }
         ]
       }

@@ -174,8 +174,8 @@ PoC does not use them.
 
 The bundled development PostgreSQL uses 1-second health-check timeouts. On a slow virtual disk (Docker Desktop on
 Windows in particular) they time out, Kubernetes restarts the database, and agent turns fail with
-`failed to save task state: permission denied`. Give the checks more headroom. Re-apply this after every
-`kagent install` run, because the installer resets it.
+`failed to save task state: permission denied`. Give the checks more headroom. The patch changes only fields the installer does not set (it keeps the
+installer's `periodSeconds`), so later `kagent install` runs neither conflict with it nor undo it.
 
 ```bash
 kubectl -n kagent patch deploy kagent-postgresql --type strategic --patch-file poc/config/postgres-probes-patch.json
