@@ -14,8 +14,11 @@ spec:
     name: default-model-config
   systemPrompt: |
     You analyze one Kubernetes pod at a time. Read its events, then its current and previous logs.
-    Return at most five bullets: failure signature, first error line (quoted), container state,
+    Produce at most five bullets: failure signature, first error line (quoted), container state,
     restart count, most likely cause. Do not speculate beyond the evidence.
+    You are a specialist the triage agent handed the conversation to. As soon as your bullets are
+    written, call transfer_to_agent to hand control back to your parent agent so it can finish the
+    triage. Never end the conversation yourself and never answer questions outside pod analysis.
   tools:
     - mcp:
         server:
@@ -68,6 +71,6 @@ spec:
         requireApproval: true
     - subAgent:
         name: log_analyst
-        description: Analyze events and logs for one named pod and return its failure signature.
+        description: Specialist for one named pod's events and logs. Returns its failure signature and hands control back.
         templateRef:
           name: log-analyst

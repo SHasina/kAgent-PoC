@@ -90,10 +90,22 @@ healthy servers remain available.
 `tools[].subAgent.templateRef` compiles another AgentTemplate into the same Actor as a native subagent. The
 parent's model decides when to delegate. Subagents share the parent's Harness, session store, and network grant.
 
+In the kagent Go ADK runtime, a shared subagent becomes an ADK sub-agent, and delegation is a **transfer of
+control** (`transfer_to_agent`), not a function call that returns a value. The child keeps the conversation
+until it transfers back to its parent (or to another agent in the tree). Two design consequences follow:
+
+- The child's prompt must say when to hand control back; otherwise its reply ends the turn and the parent's
+  remaining steps (for example a runbook lookup or an approval-gated write) never run.
+- The next user message in the session is routed to whichever agent last held control.
+
+The Codex and Claude harnesses map shared subagents to their own native subagent mechanisms, which have their
+own semantics.
+
 ```mermaid
 flowchart TB
     subgraph actor["One Actor (one Session)"]
-        P[sre-triage<br/>root agent] -->|subAgent tool call| C[log_analyst<br/>shared subagent]
+        P[sre-triage<br/>root agent] -->|transfer_to_agent| C[log_analyst<br/>shared subagent]
+        C -->|transfer back| P
         P --> T1[MCP: kagent-tool-server]
         P --> T2[MCP: runbook-mcp]
         C --> T3[MCP: kagent-tool-server<br/>logs and events only]

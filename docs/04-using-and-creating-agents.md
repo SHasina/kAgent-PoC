@@ -171,6 +171,10 @@ Design points:
   the write tool is gated.
 - `subAgent.templateRef` compiles the child into the **same** Actor under the parent's Harness. It is a native
   in-process subagent, not a separate deployment, and shares the parent's network grant.
+- In the kagent (Go ADK) runtime a subagent is a **hand-off**, not a call that returns: the parent invokes
+  `transfer_to_agent`, and the child keeps control of the conversation until it transfers back. Tell the child
+  in its prompt to hand control back to its parent when done; otherwise its reply ends the turn and later
+  messages in the session go to the child.
 - Template trees are checked for missing references and cycles before compilation.
 
 ## Level 4: Your own Harness

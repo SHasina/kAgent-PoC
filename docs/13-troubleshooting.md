@@ -40,6 +40,7 @@ layer.
 | Model call fails, DNS or connection errors | Custom model `baseUrl` uses a short name or IP | Use a full DNS name |
 | Tool server tools not offered to the model | MCP discovery failed for this execution; URL unreachable; tool names in allowlist do not exist | Check `status.discoveredTools`; `kubectl -n poc-tools logs deploy/runbook-mcp`; correct names |
 | Turn fails with `failed to save task state: permission denied`; controller logs show `connection refused` to `kagent-postgresql` | Bundled PostgreSQL restarted by its 1-second liveness probe on a slow disk | `kubectl -n kagent patch deploy kagent-postgresql --type strategic --patch-file poc/config/postgres-probes-patch.json`, then start a new session |
+| Turn ends with only a subagent's answer; parent steps (runbook, approval) never run | Go ADK subagents take over the conversation via `transfer_to_agent` and did not transfer back | Instruct the child in its prompt to hand control back to its parent; start a new session |
 | `TaskNotFound` when continuing | Session expired or belongs to another user | Start a new conversation |
 | Delete fails with active turns | Turn still running or waiting cleanup | `kagent agent session delete <id> --force` |
 | Approval prompt not shown | Client does not implement the HITL extension | Use the kagent UI or CLI |
