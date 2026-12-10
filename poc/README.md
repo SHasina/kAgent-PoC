@@ -59,11 +59,14 @@ flowchart TB
   node and needs a Linux kernel underneath.
 - Docker with at least 4 CPUs and 8 GiB of memory allocated.
 - `kind` (a release that ships `kindest/node:v1.35.0`), `kubectl`, `helm` 3.17+, `curl`, `make`.
-- An API key for one model provider. OpenAI is the default (`gpt-5-mini` via the Responses API); Anthropic works
-  as well.
+- An API key for one model provider: Google Gemini (`gemini-3.5-flash-lite` by default), OpenAI (`gpt-5-mini`),
+  or Anthropic (`claude-haiku-4-5`). All scenarios use the default ModelConfig, so they run unchanged on any of
+  them.
 
 ```bash
-export OPENAI_API_KEY=sk-...
+export KAGENT_PROVIDER=Gemini    GOOGLE_API_KEY=AIza...
+# or
+export KAGENT_PROVIDER=OpenAI    OPENAI_API_KEY=sk-...
 # or
 export KAGENT_PROVIDER=Anthropic ANTHROPIC_API_KEY=sk-ant-...
 ```

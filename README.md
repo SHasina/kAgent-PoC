@@ -66,7 +66,7 @@ flowchart LR
 The lab covers:
 
 1. A kind cluster configured for Substrate (pod certificates, ClusterTrustBundles).
-2. `kagent install` with a model provider of your choice (OpenAI or Anthropic).
+2. `kagent install` with a model provider of your choice (Google Gemini, OpenAI, or Anthropic).
 3. **Using an existing capability**: an Agent on the default `kagent-default` Harness wired to the built-in
    `kagent-tools` MCP server, restricted to read-only Kubernetes tools.
 4. **Creating new capability**: a custom MCP server (`runbook-mcp`), a reusable `AgentTemplate` with a

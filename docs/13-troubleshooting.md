@@ -30,6 +30,8 @@ layer.
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
+| Turn fails with `429` / `RESOURCE_EXHAUSTED` (Gemini) or `rate_limit` | Provider per-minute quota exceeded, common on free tiers | Wait a minute and resend the task in the same session; use a paid tier or a model with higher limits |
+| Model not found | Default model name not available to your key | `kubectl -n kagent patch modelconfigs.api.kagent.dev default-model-config --type merge -p '{"spec":{"model":"<name>"}}'` |
 | Model call fails, DNS or connection errors | Custom model `baseUrl` uses a short name or IP | Use a full DNS name |
 | Tool server tools not offered to the model | MCP discovery failed for this execution; URL unreachable; tool names in allowlist do not exist | Check `status.discoveredTools`; `kubectl -n poc-tools logs deploy/runbook-mcp`; correct names |
 | `TaskNotFound` when continuing | Session expired or belongs to another user | Start a new conversation |

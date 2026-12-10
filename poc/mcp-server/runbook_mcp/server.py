@@ -84,6 +84,8 @@ class NoteStore:
             return [n for n in self._notes if service is None or n["service"] == service]
 
 
+# Tool parameters avoid nullable types (anyOf with null): optional strings default to "" so the
+# generated JSON schemas stay within what every model provider's function calling accepts.
 def build_server(catalog: Catalog, notes: NoteStore | None = None) -> MCPServer:
     notes = notes or NoteStore()
     mcp = MCPServer(
@@ -118,16 +120,16 @@ def build_server(catalog: Catalog, notes: NoteStore | None = None) -> MCPServer:
         return dict(svc)
 
     @mcp.tool(title="Find runbook", annotations=read_only)
-    def find_runbook(symptom: str, service: str | None = None) -> dict[str, Any]:
+    def find_runbook(symptom: str, service: str = "") -> dict[str, Any]:
         """Find runbooks whose symptoms match observed text such as an event reason or log line.
 
         Args:
             symptom: Observed text, for example "CrashLoopBackOff" or "Insufficient cpu".
-            service: Optional service name to restrict results to that service's runbooks.
+            service: Optional service name to restrict results to that service's runbooks; empty for all.
         """
         text = symptom.lower()
         candidates = catalog.runbooks.values()
-        if service:
+        if service.strip():
             svc = catalog.services.get(service.strip().lower())
             if svc is None:
                 raise ToolError(f"unknown service {service!r}")
@@ -164,9 +166,9 @@ def build_server(catalog: Catalog, notes: NoteStore | None = None) -> MCPServer:
         return note
 
     @mcp.tool(title="List incident notes", annotations=read_only)
-    def list_incident_notes(service: str | None = None) -> dict[str, Any]:
-        """List recorded incident notes, optionally for a single service."""
-        return {"notes": notes.list(service.strip().lower() if service else None)}
+    def list_incident_notes(service: str = "") -> dict[str, Any]:
+        """List recorded incident notes, optionally for a single service (empty for all)."""
+        return {"notes": notes.list(service.strip().lower() or None)}
 
     @mcp.custom_route("/healthz", methods=["GET"], include_in_schema=False)
     async def healthz(_: Request) -> Response:

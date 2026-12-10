@@ -10,6 +10,15 @@ git clone https://github.com/SHasina/kAgent-PoC.git
 cd kAgent-PoC
 ```
 
+The steps set shell variables (`KAGENT_PROVIDER`, the API key, `PATH`, session IDs). If you open a new terminal,
+`cd` into the repository again and re-run:
+
+```bash
+export PATH="$PWD/.bin:$PATH"
+export KAGENT_PROVIDER=Gemini GOOGLE_API_KEY='AIza...'   # your provider and key
+kubectl config use-context kind-kagent-poc
+```
+
 ## Step 0: Check prerequisites
 
 ```bash
@@ -22,17 +31,36 @@ helm version --short
 
 Expected: Docker reports at least 4 CPUs and about 8 GiB of memory with `OSType=linux`, and Helm is 3.17 or later.
 
-Set the model provider key. OpenAI is the default:
+Choose a model provider and export its key. The provider name is passed to `kagent install` in Step 3; every
+later step is identical for all providers.
+
+| Provider | Key source | Commands |
+| --- | --- | --- |
+| Google Gemini | https://aistudio.google.com, then **Get API key** | `export KAGENT_PROVIDER=Gemini GOOGLE_API_KEY='AIza...'` |
+| OpenAI | https://platform.openai.com/api-keys | `export KAGENT_PROVIDER=OpenAI OPENAI_API_KEY='sk-...'` |
+| Anthropic | https://console.anthropic.com/settings/keys | `export KAGENT_PROVIDER=Anthropic ANTHROPIC_API_KEY='sk-ant-...'` |
+
+For example, with Gemini:
 
 ```bash
-export OPENAI_API_KEY='sk-...'
+export KAGENT_PROVIDER=Gemini
+export GOOGLE_API_KEY='AIza...'
 ```
 
-To use Anthropic instead, set both of these and add `--provider Anthropic` in Step 3:
+Check the key works before installing anything (Gemini shown; it should print a list of model names):
 
 ```bash
-export ANTHROPIC_API_KEY='sk-ant-...'
+curl -s -H "x-goog-api-key: $GOOGLE_API_KEY"   https://generativelanguage.googleapis.com/v1beta/models | grep '"name"' | head -5
 ```
+
+Gemini notes:
+
+- The default model created for Gemini is `gemini-3.5-flash-lite`. If the check above does not list it, pick a
+  listed model and change the ModelConfig after Step 3 (see "Changing the model" below).
+- If Scenario 2 answers are shallow or the agent skips the subagent, switch to a larger Flash or Pro model from
+  the list; small "lite" models are weaker at multi-step tool calling.
+- Free-tier keys have low per-minute request limits. Scenario 2 makes many model calls in one task; if a turn
+  fails with a `429` or `RESOURCE_EXHAUSTED` error, wait a minute and send the same task again in the same session.
 
 ## Step 1: Create the kind cluster
 
@@ -93,10 +121,13 @@ ModelConfig. The CLI config applies the Helm overlays in `poc/config` (telemetry
 sandbox guest image):
 
 ```bash
-kagent --config poc/config/kagent-cli.yaml install
-# Anthropic instead of OpenAI:
-# kagent --config poc/config/kagent-cli.yaml install --provider Anthropic
+echo "provider: $KAGENT_PROVIDER"
+kagent --config poc/config/kagent-cli.yaml install --provider "$KAGENT_PROVIDER"
 ```
+
+The installer reads the key from the provider's environment variable (`GOOGLE_API_KEY` for Gemini) and stores it
+in a Kubernetes Secret (`kagent-gemini` for Gemini). The key never enters an agent sandbox: the Substrate egress
+gateway adds it to outgoing model requests.
 
 This takes 5 to 15 minutes on the first run. Then wait for the control planes:
 
@@ -119,6 +150,30 @@ kubectl -n kagent get remotemcpservers.api.kagent.dev kagent-tool-server \
 Expected: Harnesses `kagent-default`, `codex-default`, `claude-default`; ModelConfig `default-model-config`;
 RemoteMCPServer `kagent-tool-server` with tools such as `k8s_get_resources` and `k8s_get_pod_logs`; WorkerPool
 `kagent-default`.
+
+Confirm the provider and model of the default ModelConfig:
+
+```bash
+kubectl -n kagent get modelconfigs.api.kagent.dev default-model-config   -o jsonpath='{.spec.provider} {.spec.model}{"
+"}'
+```
+
+Expected with Gemini: `Gemini gemini-3.5-flash-lite`.
+
+All PoC agents use `default-model-config` and the `kagent-default` Harness, so they work with any of the three
+providers. The `codex-default` and `claude-default` Harnesses need OpenAI and Anthropic models respectively; the
+PoC does not use them.
+
+### Changing the model (optional)
+
+Do this before Step 4, or re-run the `kubectl wait` commands in Step 4.4 afterwards, because a model change
+prepares a new revision for every agent:
+
+```bash
+kubectl -n kagent patch modelconfigs.api.kagent.dev default-model-config   --type merge -p '{"spec":{"model":"<model-name-from-the-list>"}}'
+```
+
+Use the model name without the `models/` prefix that the list shows.
 
 ## Step 4: Deploy the PoC resources
 

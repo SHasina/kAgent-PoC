@@ -76,6 +76,18 @@ async def test_record_rejects_invalid_severity(client):
     assert result.is_error
 
 
+@pytest.mark.anyio
+async def test_tool_schemas_have_no_nullable_unions(client):
+    for tool in (await client.list_tools()).tools:
+        assert "anyOf" not in json.dumps(tool.input_schema), tool.name
+
+
+@pytest.mark.anyio
+async def test_list_notes_without_service(client):
+    await client.call_tool("record_incident_note", {"service": "checkout", "severity": "SEV1", "summary": "x"})
+    assert payload(await client.call_tool("list_incident_notes", {}))["notes"]
+
+
 def test_catalog_rejects_dangling_runbook(tmp_path):
     bad = tmp_path / "catalog.yaml"
     bad.write_text("services:\n  - name: a\n    runbooks: [RB-999]\nrunbooks: []\n", encoding="utf-8")
