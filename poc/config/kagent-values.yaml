@@ -1,5 +1,9 @@
 # Helm values overlay for the kagent release, applied by `kagent install` through kagent-cli.yaml.
 config:
+  # Single controller replica: leader election only adds a failure mode. On CPU-constrained laptops
+  # a slow API server makes the lease renewal miss its deadline and the controller restarts mid-turn.
+  kubernetes:
+    leaderElection: false
   # Controller telemetry (gRPC to the collector).
   telemetry:
     traces:
